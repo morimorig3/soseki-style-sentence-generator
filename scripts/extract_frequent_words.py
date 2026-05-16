@@ -71,9 +71,13 @@ def main() -> None:
 
     # 学習データから単語の出現回数をカウント
     data = np.load(TRAIN_DATA_PATH)
-    # inputs と targets で全単語IDが揃っているが、重複するので inputs だけ使う
-    # (最後の1単語は targets[-1] にしか現れないため両方マージ)
-    all_ids = np.concatenate([data["inputs"], data["targets"][-1:]])
+    inputs = data["inputs"]
+    if inputs.ndim == 2:
+        # v2形式: inputs (N, seq_len) → inputs[0] + targets でコーパス全体を復元
+        all_ids = np.concatenate([inputs[0], data["targets"]])
+    else:
+        # v1形式: inputs (N,) → inputs + targets[-1:] でコーパス全体を復元
+        all_ids = np.concatenate([inputs, data["targets"][-1:]])
     word_counts: Counter = Counter(int(i) for i in all_ids)
 
     # MeCabで品詞フィルタ
